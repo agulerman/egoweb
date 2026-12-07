@@ -7,6 +7,7 @@ import { clock, countdown } from '../lib/time.js';
 import { setQuery } from '../router.js';
 import { icon, plate, skeleton, emptyState, errorState, lineColor, lineSlot } from '../components/ui.js';
 import * as map from '../components/map.js';
+import { setDrawer } from '../components/drawer.js';
 import { store } from '../store.js';
 
 function encodePlace(p) {
@@ -269,8 +270,12 @@ export default {
       },
       pick: async (el) => {
         const key = el.dataset.key;
-        const p = await map.pickPoint(key === 'from' ? 'Başlangıç noktasına dokun' : 'Varış noktasına dokun');
+        const p = await map.pickPoint({
+          confirm: key === 'from' ? 'Başlangıç burası' : 'Varış burası',
+          start: places[key] || (key === 'from' ? map.userPosition() : places.from) || map.userPosition(),
+        });
         if (!p) return;
+        setDrawer('half');
         setPlace(key, { ...p, name: 'Haritada seçilen nokta' });
       },
       group: (el) => { group = el.dataset.g; open = 0; drawResults(); drawMapPlan(); },

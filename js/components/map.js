@@ -1,7 +1,7 @@
 import { escapeHtml } from '../lib/text.js';
 import { ANKARA } from '../lib/geo.js';
 import { lineColor, signalAge, LINE_PALETTE } from './ui.js';
-import { drawerCover, setDrawer, drawerState } from './drawer.js';
+import { drawerCover, setDrawer, drawerState, onDrawerChange } from './drawer.js';
 import { geoBuild, geoAt, geoMatch, trackS, newTrack, PRED_MAX } from '../lib/route-match.js';
 
 const STYLES = {
@@ -223,13 +223,32 @@ export function invalidateSize() {
   if (map) requestAnimationFrame(() => map.resize());
 }
 
+// The map is hidden on some pages (Hatlar, Duyurular on phones). Coming back,
+// a page can ask to frame something before the next frame's resize: the map
+// would still think it has no size and not move at all. Adopt the real size
+// first, every time the camera is about to move.
+function syncSize() {
+  const el = map.getContainer();
+  const canvas = map.getCanvas();
+  if (el.clientWidth && (el.clientWidth !== canvas.clientWidth || el.clientHeight !== canvas.clientHeight)) map.resize();
+}
+
 export function setMapVisible(visible) {
   document.body.dataset.map = visible ? 'on' : 'off';
+  if (map && visible) syncSize();
   invalidateSize();
 }
 
 export function revealMap() {
   if (drawerState() !== 'peek' && drawerCover() > 0) setDrawer('peek');
+}
+
+// Centre a point in the part of the map the sheet leaves visible. An offset,
+// not padding: MapLibre remembers padding and adds it to the next fitBounds,
+// which then no longer fits and silently does nothing.
+function frameOffset() {
+  const h = wrapEl()?.clientHeight || 600;
+  return [0, -Math.min(drawerCover(), h * 0.62) / 2];
 }
 
 function framePadding(base) {
@@ -242,10 +261,11 @@ const toLngLat = ([lat, lng]) => [lng, lat];
 
 export function fitTo(points, { maxZoom = 16, padding = 48 } = {}) {
   if (!map) return;
+  syncSize();
   const valid = points.filter((p) => p && Number.isFinite(p[0]) && Number.isFinite(p[1]));
   if (!valid.length) return;
   if (valid.length === 1) {
-    map.easeTo({ center: toLngLat(valid[0]), zoom: Math.min(maxZoom, 15.5), duration: 500, padding: framePadding(0) });
+    map.easeTo({ center: toLngLat(valid[0]), zoom: Math.min(maxZoom, 15.5), duration: 500, offset: frameOffset() });
     return;
   }
   const bounds = new ml.LngLatBounds(toLngLat(valid[0]), toLngLat(valid[0]));
@@ -254,7 +274,9 @@ export function fitTo(points, { maxZoom = 16, padding = 48 } = {}) {
 }
 
 export function focusOn(lat, lng, zoom = 16) {
-  if (map && Number.isFinite(lat)) map.easeTo({ center: [lng, lat], zoom, duration: 500, padding: framePadding(0) });
+  if (!map || !Number.isFinite(lat)) return;
+  syncSize();
+  map.easeTo({ center: [lng, lat], zoom, duration: 500, offset: frameOffset() });
 }
 
 function htmlMarker(html, lngLat) {
@@ -653,7 +675,8 @@ export function hasVehicle(id) {
 export function highlightVehicle(id) {
   const entry = vehicleMarkers.get(id);
   if (!entry || !map) return false;
-  map.easeTo({ center: entry.marker.getLngLat(), zoom: Math.max(map.getZoom(), 15.5), duration: 600, padding: framePadding(0) });
+  syncSize();
+  map.easeTo({ center: entry.marker.getLngLat(), zoom: Math.max(map.getZoom(), 15.5), duration: 600, offset: frameOffset() });
   const el = entry.el;
   el.classList.remove('is-highlight');
   void el.offsetWidth;
@@ -740,7 +763,7 @@ function locateControl() {
 }
 
 function locateMe() {
-  const go = (pos) => map.easeTo({ center: [pos.lng, pos.lat], zoom: Math.max(map.getZoom(), 15.5), duration: 600, padding: framePadding(0) });
+  const go = (pos) => syncSize() || map.easeTo({ center: [pos.lng, pos.lat], zoom: Math.max(map.getZoom(), 15.5), duration: 600, offset: frameOffset() });
   const known = userPosition(60 * 1000);
   if (known) { go(known); return; }
   if (!('geolocation' in navigator)) return;
@@ -766,16 +789,73 @@ function locateMe() {
   );
 }
 
-export function pickPoint(hint = 'Haritada bir noktaya dokun') {
+// ---- choosing a point on the map ---------------------------------------------
+// Like Google Maps: a pin stays in the middle of the visible map, you move the
+// map under it and confirm. Clicking the map (handy with a mouse) brings that
+// spot under the pin.
+
+const PIN = '<svg viewBox="0 0 36 48" aria-hidden="true"><path d="M18 46C14 38.5 3 30 3 18a15 15 0 0 1 30 0c0 12-11 20.5-15 28Z"/><circle cx="18" cy="18" r="6"/></svg>';
+let pickUi = null;
+let pickOff = [];
+
+// The pixel the pin points at: centre of the map area the sheet leaves visible.
+function pinPoint() {
+  const c = map.getCanvas();
+  const h = c.clientHeight;
+  return { x: c.clientWidth / 2, y: (h - Math.min(drawerCover(), h * 0.62)) / 2 };
+}
+
+export function pickPoint({ hint = 'Haritayı kaydırarak iğneyi yerleştir.', confirm = 'Bu noktayı seç', start = null } = {}) {
   cancelPick();
+  if (!map) return Promise.resolve(null);
   revealMap();
-  const el = hintEl();
-  if (el) { el.textContent = hint; el.hidden = false; }
+  syncSize();
   document.body.classList.add('map-picking');
-  if (map) map.getCanvas().style.cursor = 'crosshair';
+
+  pickUi = document.createElement('div');
+  pickUi.className = 'pick';
+  pickUi.innerHTML = `<div class="pick-pin">${PIN}<span class="pick-shadow"></span></div>
+    <div class="pick-bar" role="group" aria-label="Haritadan nokta seç">
+      <p class="pick-hint">${escapeHtml(hint)}</p>
+      <div class="pick-actions">
+        <button type="button" class="btn" data-pick="cancel">Vazgeç</button>
+        <button type="button" class="btn btn-primary" data-pick="ok">${escapeHtml(confirm)}</button>
+      </div>
+    </div>`;
+  wrapEl().append(pickUi);
+  const pin = pickUi.querySelector('.pick-pin');
+  const place = () => {
+    if (!pickUi) return;
+    const { x, y } = pinPoint();
+    pickUi.style.setProperty('--pin-x', `${x}px`);
+    pickUi.style.setProperty('--pin-y', `${y}px`);
+  };
+  const lift = () => pin.classList.add('is-moving');
+  const drop = () => pin.classList.remove('is-moving');
+  map.on('movestart', lift);
+  map.on('moveend', drop);
+  addEventListener('resize', place);
+  const offDrawer = onDrawerChange(() => requestAnimationFrame(place));
+  pickOff = [() => map.off('movestart', lift), () => map.off('moveend', drop), () => removeEventListener('resize', place), offDrawer];
+  place();
+
+  if (start && Number.isFinite(start.lat)) {
+    map.easeTo({ center: [start.lng, start.lat], zoom: Math.max(map.getZoom(), 15), duration: 400, offset: frameOffset() });
+  }
+
   return new Promise((resolve) => {
-    pickHandler = (p) => { cancelPick(); resolve(p); };
+    const finish = (value) => { resolve(value); cancelPick(); };
+    pickHandler = (p) => map.easeTo({ center: [p.lng, p.lat], duration: 300, offset: frameOffset() });
     pickHandler.cancel = () => resolve(null);
+    pickUi.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick]');
+      if (!b) return;
+      if (b.dataset.pick === 'cancel') { finish(null); return; }
+      const { x, y } = pinPoint();
+      const ll = map.unproject([x, y]);
+      finish({ lat: ll.lat, lng: ll.lng });
+    });
+    pickUi.querySelector('[data-pick="ok"]').focus({ preventScroll: true });
   });
 }
 
@@ -783,8 +863,9 @@ export function cancelPick() {
   const handler = pickHandler;
   pickHandler = null;
   document.body.classList.remove('map-picking');
-  if (map) map.getCanvas().style.cursor = '';
-  const el = hintEl();
-  if (el) el.hidden = true;
+  pickOff.forEach((fn) => fn());
+  pickOff = [];
+  pickUi?.remove();
+  pickUi = null;
   if (handler?.cancel) handler.cancel();
 }

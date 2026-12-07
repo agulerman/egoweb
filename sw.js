@@ -1,4 +1,4 @@
-const VERSION = 'v2.3.1';
+const VERSION = 'v2.4.0';
 const SHELL = `egoweb-shell-${VERSION}`;
 const RUNTIME = 'egoweb-runtime-v1';
 const TILES = 'egoweb-tiles-v1';

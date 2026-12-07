@@ -5,6 +5,7 @@ import { currentPosition, formatDistance } from '../lib/geo.js';
 import { navigate, setQuery } from '../router.js';
 import { icon, skeleton, emptyState, errorState } from '../components/ui.js';
 import * as map from '../components/map.js';
+import { setDrawer } from '../components/drawer.js';
 
 const RADII = [250, 500, 1000];
 
@@ -117,8 +118,12 @@ export default {
     const off = delegate(root, {
       locate,
       pick: async () => {
-        const p = await map.pickPoint('Durak aramak istediğin yere dokun');
+        const p = await map.pickPoint({
+          confirm: 'Burada ara',
+          start: origin || map.userPosition(),
+        });
         if (!p) return;
+        setDrawer('half'); // show the results the pick produced
         origin = { ...p, source: 'map' };
         setQuery({ lat: p.lat.toFixed(5), lng: p.lng.toFixed(5) });
         search();

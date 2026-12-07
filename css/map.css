@@ -102,3 +102,43 @@
   .map-locate { width: 40px !important; height: 40px !important; }
   .map-locate .i { width: 20px; height: 20px; }
 }
+
+/* Choosing a point: a pin fixed over the map, the map moves underneath it. */
+.pick { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.pick-pin {
+  position: absolute; left: var(--pin-x, 50%); top: var(--pin-y, 50%);
+  width: 36px; height: 48px; transform: translate(-50%, -100%);
+  transition: top 300ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+.pick-pin svg {
+  position: relative; z-index: 1; display: block; width: 36px; height: 48px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); transition: transform 160ms ease-out;
+}
+.pick-pin path { fill: var(--teal); stroke: #fff; stroke-width: 2.5; }
+.pick-pin circle { fill: #fff; }
+.pick-shadow {
+  position: absolute; left: 50%; bottom: -3px; width: 12px; height: 6px; margin-left: -6px;
+  border-radius: 50%; background: rgba(0, 0, 0, 0.35); transition: transform 160ms ease-out, opacity 160ms;
+}
+.pick-pin.is-moving svg { transform: translateY(-10px); }
+.pick-pin.is-moving .pick-shadow { transform: scale(1.6); opacity: 0.45; }
+
+.pick-bar {
+  position: absolute; left: 50%; bottom: var(--s-5); transform: translateX(-50%);
+  width: min(420px, calc(100% - 24px)); display: grid; gap: var(--s-3);
+  padding: var(--s-3) var(--s-3) var(--s-3); border-radius: var(--r-panel);
+  background: var(--kerb); box-shadow: var(--shadow-float); pointer-events: auto;
+  animation: sheet-in 160ms ease-out;
+}
+.pick-hint { margin: 0; padding: 0 var(--s-1); text-align: center; font-size: var(--t-s); color: var(--asphalt-2); }
+.pick-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: var(--s-2); }
+.pick-actions .btn { width: 100%; }
+
+@media (max-width: 1023.98px) {
+  .pick-bar { bottom: calc(min(var(--drawer-cover, 0px), 100% - 220px) + var(--s-3)); transition: bottom 300ms cubic-bezier(0.2, 0.85, 0.25, 1); }
+  /* keep the locate button reachable above the card */
+  .map-picking .maplibregl-ctrl-bottom-right { bottom: calc(min(var(--drawer-cover, 0px), 100% - 220px) + 124px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pick-pin, .pick-pin svg, .pick-shadow { transition: none; }
+}

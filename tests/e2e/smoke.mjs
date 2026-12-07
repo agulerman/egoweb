@@ -139,6 +139,16 @@ await check('your location is shown on the map', async () => {
   await context.clearPermissions();
 });
 
+await check('choosing a point on the map searches there', async () => {
+  await page.goto(`${base}#/yakin`);
+  await page.click('[data-action="pick"]');
+  await page.waitForSelector('.pick-pin');
+  await page.click('[data-pick="ok"]');
+  await page.waitForFunction(() => /lat=.*lng=/.test(location.hash));
+  assert.equal(await page.$('.pick'), null);
+  await page.waitForSelector('[data-list] .row', { timeout: 10000 });
+});
+
 await check('line page draws the route and timetable', async () => {
   await page.goto(`${base}#/hat/413`);
   await page.waitForSelector('.route-stop', { timeout: 10000 });

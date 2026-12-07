@@ -130,14 +130,13 @@
   background: var(--kerb); box-shadow: var(--shadow-float); pointer-events: auto;
   animation: sheet-in 160ms ease-out;
 }
-.pick-hint { margin: 0; padding: 0 var(--s-1); text-align: center; font-size: var(--t-s); color: var(--asphalt-2); }
 .pick-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: var(--s-2); }
 .pick-actions .btn { width: 100%; }
 
 @media (max-width: 1023.98px) {
   .pick-bar { bottom: calc(min(var(--drawer-cover, 0px), 100% - 220px) + var(--s-3)); transition: bottom 300ms cubic-bezier(0.2, 0.85, 0.25, 1); }
   /* keep the locate button reachable above the card */
-  .map-picking .maplibregl-ctrl-bottom-right { bottom: calc(min(var(--drawer-cover, 0px), 100% - 220px) + 124px); }
+  .map-picking .maplibregl-ctrl-bottom-right { bottom: calc(min(var(--drawer-cover, 0px), 100% - 220px) + 84px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pick-pin, .pick-pin svg, .pick-shadow { transition: none; }

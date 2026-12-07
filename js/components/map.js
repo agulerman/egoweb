@@ -805,7 +805,7 @@ function pinPoint() {
   return { x: c.clientWidth / 2, y: (h - Math.min(drawerCover(), h * 0.62)) / 2 };
 }
 
-export function pickPoint({ hint = 'Haritayı kaydırarak iğneyi yerleştir.', confirm = 'Bu noktayı seç', start = null } = {}) {
+export function pickPoint({ confirm = 'Bu noktayı seç', start = null } = {}) {
   cancelPick();
   if (!map) return Promise.resolve(null);
   revealMap();
@@ -816,7 +816,6 @@ export function pickPoint({ hint = 'Haritayı kaydırarak iğneyi yerleştir.', 
   pickUi.className = 'pick';
   pickUi.innerHTML = `<div class="pick-pin">${PIN}<span class="pick-shadow"></span></div>
     <div class="pick-bar" role="group" aria-label="Haritadan nokta seç">
-      <p class="pick-hint">${escapeHtml(hint)}</p>
       <div class="pick-actions">
         <button type="button" class="btn" data-pick="cancel">Vazgeç</button>
         <button type="button" class="btn btn-primary" data-pick="ok">${escapeHtml(confirm)}</button>

@@ -90,6 +90,11 @@
     box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08), 0 -10px 30px rgba(0, 0, 0, 0.16);
   }
   .column > .view, .column > .disclaimer { background: var(--shelter); }
+  /* The grip sits on its own layer and the content scrolls under it; at
+     fractional pixel ratios (most Android phones) their edges can round apart and
+     leave a hairline of map between them. Each part paints 1px of sheet colour
+     past its edges so neighbours always overlap; the sheet's rounded edge clips it. */
+  .column > .drawer-grip, .column > .view, .column > .disclaimer { box-shadow: 0 0 0 1px var(--shelter); }
   .column.drawer-anim { transition: top 300ms cubic-bezier(0.2, 0.85, 0.25, 1); }
   .column.drawer-dragging { overflow-y: hidden; }
   [data-map="off"] .column { top: var(--header-h); border-radius: 0; box-shadow: none; }
@@ -100,7 +105,7 @@
     background: var(--shelter); cursor: grab; touch-action: none;
   }
   .drawer-grip span { width: 42px; height: 5px; border-radius: 3px; background: var(--rule-strong); }
-  .drawer-grip:focus-visible { box-shadow: inset 0 0 0 2px var(--teal); }
+  .drawer-grip:focus-visible { box-shadow: inset 0 0 0 2px var(--teal), 0 0 0 1px var(--shelter); }
   [data-map="off"] .drawer-grip { display: none; }
   /* Room between the grip and the page title, so the heading doesn't hug the edge */
   .view { padding-top: var(--s-4); }

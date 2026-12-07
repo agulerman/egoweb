@@ -1,0 +1,22 @@
+{
+  "name": "EGOWEB: Ankara otobüsleri",
+  "short_name": "EGOWEB",
+  "description": "Ankara EGO otobüsleri için canlı varış saatleri, otobüs konumları, tarifeler ve rota planlama.",
+  "lang": "tr",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF2F1",
+  "theme_color": "#1C2227",
+  "icons": [
+    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Yakınımdaki duraklar", "url": "./#/yakin" },
+    { "name": "Hatlar", "url": "./#/hatlar" },
+    { "name": "Rota planla", "url": "./#/planla" }
+  ]
+}

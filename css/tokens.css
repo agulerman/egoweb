@@ -1,0 +1,82 @@
+:root {
+    --shelter: #EEF2F1;        --kerb: #FFFFFF;           --kerb-2: #F6F8F8;         --asphalt: #1C2227;        --asphalt-2: #3F4A50;      --asphalt-3: #5B676D;      --rule: #D5DDDB;           --rule-strong: #B9C4C2;
+
+    --housing: #262A2E;
+  --led: #FFB21A;
+  --led-glow: rgba(255, 178, 26, 0.45);
+  --led-unlit: rgba(255, 178, 26, 0.09);
+
+    --teal: #0F6F76;
+  --teal-ink: #0B565C;
+  --teal-wash: #DCEBEA;
+  --on-teal: #FFFFFF;
+  --green: #157A46;
+  --green-wash: #DDF1E6;
+  --red: #B93A1F;
+  --red-wash: #F8E2DC;
+  --amber-ink: #8A5300;
+  --amber-wash: #FBEBCB;
+
+    --map-bg: #E8ECEB;
+  /* Line colours: five hues checked with the colour-vision validator. Every pair
+     stays apart for normal vision, slots 0-2 also for colour-blind readers, so
+     favourite lines take them first. Line numbers on routes and buses back it up. */
+  --line-0: #D9621C; --line-1: #00909E; --line-2: #1F5FD6; --line-3: #C2407E; --line-4: #5A8C0A;
+
+    --font: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sign: "Doto", var(--font);
+  --t-xs: 0.8125rem;    --t-s: 0.9375rem;     --t-m: 1.0625rem;     --t-l: 1.375rem;      --t-xl: 1.875rem;     --t-xxl: 2.75rem;
+    --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+    --r-plate: 4px;
+  --r-control: 8px;
+  --r-panel: 12px;
+  --r-pill: 999px;
+
+  --shadow-float: 0 1px 2px rgba(28, 34, 39, 0.08), 0 8px 24px rgba(28, 34, 39, 0.12);
+  --focus: 0 0 0 2px var(--kerb), 0 0 0 4px var(--teal);
+
+  --header-h: 60px;
+  --tabbar-h: 64px;
+  --column-w: 440px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --shelter: #15191C; --kerb: #1E2429; --kerb-2: #252C32;
+    --asphalt: #E6ECEA; --asphalt-2: #BAC5C3; --asphalt-3: #93A09E;
+    --rule: #2E373C; --rule-strong: #3E494F;
+    --housing: #0D1012;
+    --teal: #5BC0C6; --teal-ink: #84D3D7; --teal-wash: #173538; --on-teal: #0D1F21;
+    --green: #56CF92; --green-wash: #163526;
+    --red: #FF8A6E; --red-wash: #3D1E17;
+    --amber-ink: #FFC65C; --amber-wash: #3A2C10;
+    --map-bg: #1A1F22;
+    --line-0: #E8781E; --line-1: #00A9B5; --line-2: #3B82F0; --line-3: #D94F9A; --line-4: #5DAA14;
+    --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --shelter: #15191C; --kerb: #1E2429; --kerb-2: #252C32;
+  --asphalt: #E6ECEA; --asphalt-2: #BAC5C3; --asphalt-3: #93A09E;
+  --rule: #2E373C; --rule-strong: #3E494F;
+  --housing: #0D1012;
+  --teal: #5BC0C6; --teal-ink: #84D3D7; --teal-wash: #173538; --on-teal: #0D1F21;
+  --green: #56CF92; --green-wash: #163526;
+  --red: #FF8A6E; --red-wash: #3D1E17;
+  --amber-ink: #FFC65C; --amber-wash: #3A2C10;
+  --map-bg: #1A1F22;
+  --line-0: #E8781E; --line-1: #00A9B5; --line-2: #3B82F0; --line-3: #D94F9A; --line-4: #5DAA14;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}

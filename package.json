@@ -1,0 +1,12 @@
+{
+  "name": "egoweb",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ankara EGO otobüsleri için resmi olmayan web uygulaması",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/e2e/smoke.mjs"
+  }
+}
